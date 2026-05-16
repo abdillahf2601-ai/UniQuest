@@ -1,0 +1,1016 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, system-ui); background: var(--color-background-tertiary); }
+  .app { display: flex; height: 100vh; min-height: 700px; overflow: hidden; border-radius: 12px; border: 0.5px solid var(--color-border-tertiary); }
+
+  .sidebar { width: 220px; background: #1a1040; flex-shrink: 0; display: flex; flex-direction: column; padding: 0; overflow-y: auto; }
+  .sidebar-logo { padding: 18px 16px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  .logo-mark { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 34px; height: 34px; background: linear-gradient(135deg, #7c5cfc, #4f8ef7); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 14px; }
+  .logo-text { color: white; font-size: 16px; font-weight: 500; }
+  .logo-sub { color: rgba(255,255,255,0.4); font-size: 10px; margin-top: 1px; }
+
+  .sidebar-section { padding: 12px 0 4px; }
+  .sidebar-label { padding: 4px 16px 6px; font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; border-radius: 0; color: rgba(255,255,255,0.55); font-size: 13px; transition: all 0.15s; position: relative; }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(124,92,252,0.25); color: #a78bfa; }
+  .nav-item.active::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:#7c5cfc; border-radius:0 2px 2px 0; }
+  .nav-item i { font-size: 16px; width: 18px; text-align: center; }
+  .nav-badge { margin-left: auto; background: #7c5cfc; color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 500; }
+
+  .sidebar-divider { height: 0.5px; background: rgba(255,255,255,0.08); margin: 8px 0; }
+
+  .user-info { margin-top: auto; padding: 12px 16px; border-top: 0.5px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
+  .avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #7c5cfc, #4f8ef7); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .user-name { color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 500; }
+  .user-role { color: rgba(255,255,255,0.35); font-size: 11px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background-tertiary); }
+  .topbar { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); padding: 0 20px; height: 52px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .topbar-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+  .topbar-search { display: flex; align-items: center; gap: 6px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 5px 10px; font-size: 13px; color: var(--color-text-secondary); width: 180px; }
+  .topbar-actions { display: flex; gap: 8px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--color-text-secondary); font-size: 16px; }
+  .icon-btn:hover { background: var(--color-background-secondary); }
+  .notif-dot { position: relative; }
+  .notif-dot::after { content:''; position:absolute; top:4px; right:4px; width:6px; height:6px; background:#f59e0b; border-radius:50%; }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* DASHBOARD */
+  .profile-banner { background: linear-gradient(135deg, #3730a3 0%, #7c3aed 50%, #4f8ef7 100%); border-radius: 12px; padding: 0; overflow: hidden; margin-bottom: 16px; position: relative; }
+  .banner-bg { height: 80px; background: linear-gradient(135deg, #312e81, #6d28d9, #1d4ed8); position: relative; overflow: hidden; }
+  .banner-dots { position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.15; background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 20px 20px; }
+  .profile-info { padding: 0 20px 16px; display: flex; align-items: flex-end; gap: 14px; margin-top: -28px; }
+  .avatar-lg { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #7c5cfc, #4f8ef7); border: 3px solid var(--color-background-primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 500; flex-shrink: 0; }
+  .profile-meta { flex: 1; }
+  .profile-name { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .profile-prodi { font-size: 12px; color: var(--color-text-secondary); }
+  .profile-badges-row { display: flex; gap: 6px; margin-top: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .chip-purple { background: #ede9fe; color: #5b21b6; }
+  .chip-blue { background: #dbeafe; color: #1e40af; }
+  .chip-amber { background: #fef3c7; color: #92400e; }
+  .chip-teal { background: #d1fae5; color: #065f46; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .stat-accent { position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 10px 0 0 10px; }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+  .stat-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 16px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px; }
+  .card-link { font-size: 11px; color: #7c5cfc; cursor: pointer; }
+
+  .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .badge-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .badge-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .badge-name { font-size: 10px; color: var(--color-text-secondary); text-align: center; line-height: 1.3; }
+
+  .lb-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .lb-item:last-child { border-bottom: none; }
+  .lb-rank { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); width: 18px; text-align: center; }
+  .lb-rank.gold { color: #f59e0b; }
+  .lb-rank.silver { color: #9ca3af; }
+  .lb-rank.bronze { color: #d97706; }
+  .lb-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: white; flex-shrink: 0; }
+  .lb-name { font-size: 13px; color: var(--color-text-primary); flex: 1; }
+  .lb-pts { font-size: 12px; font-weight: 500; color: #7c5cfc; }
+
+  .progress-bar { height: 6px; border-radius: 3px; background: var(--color-background-secondary); overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+
+  /* QUEST MAP */
+  .quest-header { background: linear-gradient(135deg, #1e1b4b, #312e81, #1e3a5f); border-radius: 12px; padding: 20px; margin-bottom: 16px; color: white; display: flex; align-items: center; justify-content: space-between; }
+  .quest-header-left h2 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+  .quest-header-left p { font-size: 13px; opacity: 0.65; }
+  .semester-badge { background: rgba(255,255,255,0.15); border: 0.5px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; text-align: center; }
+  .semester-badge .val { font-size: 22px; font-weight: 500; }
+  .semester-badge .lbl { font-size: 11px; opacity: 0.6; }
+
+  .quest-path { display: flex; flex-direction: column; gap: 0; }
+  .quest-phase { margin-bottom: 20px; }
+  .phase-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 10px; padding-left: 4px; display: flex; align-items: center; gap: 8px; }
+  .phase-label::after { content:''; flex:1; height: 0.5px; background: var(--color-border-tertiary); }
+
+  .levels-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .level-node { border-radius: 10px; padding: 12px 10px; text-align: center; position: relative; cursor: pointer; transition: transform 0.15s; border: 1.5px solid transparent; }
+  .level-node:hover { transform: translateY(-2px); }
+  .level-node.done { background: #ede9fe; border-color: #7c5cfc; }
+  .level-node.active { background: linear-gradient(135deg, #7c5cfc, #4f8ef7); color: white; border-color: #7c5cfc; box-shadow: 0 4px 14px rgba(124,92,252,0.35); }
+  .level-node.locked { background: var(--color-background-secondary); border-color: var(--color-border-tertiary); opacity: 0.6; }
+  .level-node.boss { background: linear-gradient(135deg, #1e1b4b, #7c3aed); color: white; border-color: #7c3aed; }
+  .level-num { font-size: 10px; font-weight: 500; margin-bottom: 4px; opacity: 0.65; }
+  .level-node.active .level-num, .level-node.boss .level-num { color: rgba(255,255,255,0.7); }
+  .level-icon { font-size: 20px; margin-bottom: 4px; }
+  .level-name { font-size: 11px; font-weight: 500; line-height: 1.3; }
+  .level-node.done .level-name { color: #5b21b6; }
+  .level-node.locked .level-name { color: var(--color-text-secondary); }
+  .level-node.active .level-name, .level-node.boss .level-name { color: white; }
+  .level-xp { font-size: 10px; margin-top: 4px; }
+  .level-node.done .level-xp { color: #7c5cfc; }
+  .level-check { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; background: #7c5cfc; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .level-check i { font-size: 10px; color: white; }
+
+  /* LEADERBOARD PAGE */
+  .lb-page-header { background: linear-gradient(135deg, #0f172a, #1e1b4b, #1e3a5f); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .lb-top3 { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 12px; margin-top: 16px; }
+  .lb-podium { border-radius: 10px; padding: 14px 10px; text-align: center; }
+  .lb-podium.first { background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.4); }
+  .lb-podium.second { background: rgba(156,163,175,0.2); border: 1px solid rgba(156,163,175,0.3); }
+  .lb-podium.third { background: rgba(180,83,9,0.2); border: 1px solid rgba(180,83,9,0.3); }
+  .lb-pod-rank { font-size: 20px; margin-bottom: 6px; }
+  .lb-pod-avatar { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; color: white; }
+  .lb-pod-name { font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 500; }
+  .lb-pod-pts { font-size: 13px; color: #f59e0b; font-weight: 500; margin-top: 2px; }
+
+  .lb-full-list { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 4px 0; }
+  .lb-full-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .lb-full-item:last-child { border-bottom: none; }
+  .lb-full-item.me { background: rgba(124,92,252,0.06); }
+  .lb-full-rank { font-size: 14px; font-weight: 500; width: 24px; text-align: center; }
+  .lb-full-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: white; }
+  .lb-full-name { flex: 1; font-size: 13px; color: var(--color-text-primary); }
+  .lb-full-level { font-size: 11px; color: var(--color-text-secondary); }
+  .lb-full-pts { font-size: 13px; font-weight: 500; color: #7c5cfc; }
+  .lb-bar { height: 4px; border-radius: 2px; margin-top: 3px; }
+
+  /* INTEL HUB */
+  .intel-layout { display: grid; grid-template-columns: 180px 1fr 160px; gap: 0; height: 540px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; overflow: hidden; }
+  .intel-sidebar { background: #1e1b4b; padding: 12px 0; display: flex; flex-direction: column; }
+  .intel-guild { padding: 10px 12px 12px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  .intel-guild-name { color: white; font-size: 13px; font-weight: 500; }
+  .intel-guild-sub { color: rgba(255,255,255,0.4); font-size: 11px; }
+  .intel-ch-section { padding: 8px 0 4px; }
+  .intel-ch-label { padding: 2px 12px 4px; font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .intel-ch { display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 12px; color: rgba(255,255,255,0.5); cursor: pointer; }
+  .intel-ch:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+  .intel-ch.active { background: rgba(124,92,252,0.2); color: #c4b5fd; }
+  .intel-ch-icon { font-size: 13px; }
+  .intel-unread { margin-left: auto; background: #7c5cfc; color: white; font-size: 9px; padding: 1px 5px; border-radius: 8px; }
+
+  .intel-main { display: flex; flex-direction: column; }
+  .intel-topbar { padding: 10px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 8px; }
+  .intel-ch-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .intel-ch-desc { font-size: 11px; color: var(--color-text-secondary); margin-left: 8px; }
+  .intel-msgs { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .msg-group { display: flex; gap: 10px; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: white; flex-shrink: 0; margin-top: 2px; }
+  .msg-body { flex: 1; }
+  .msg-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+  .msg-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .msg-time { font-size: 11px; color: var(--color-text-secondary); }
+  .msg-pts-badge { font-size: 10px; background: #ede9fe; color: #5b21b6; padding: 2px 6px; border-radius: 10px; }
+  .msg-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+  .msg-source { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); padding: 3px 8px; border-radius: 4px; font-size: 11px; color: var(--color-text-secondary); }
+  .msg-reactions { display: flex; gap: 6px; margin-top: 6px; }
+  .reaction { font-size: 12px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 2px 7px; display: flex; align-items: center; gap: 4px; }
+
+  .intel-input-area { padding: 10px 14px; border-top: 0.5px solid var(--color-border-tertiary); }
+  .intel-input { display: flex; align-items: center; gap: 8px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 8px 12px; }
+  .intel-input-field { flex: 1; font-size: 13px; color: var(--color-text-secondary); }
+
+  .intel-members { background: var(--color-background-secondary); padding: 12px; border-left: 0.5px solid var(--color-border-tertiary); }
+  .intel-mem-title { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .mem-item { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+  .mem-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .mem-dot.online { background: #10b981; }
+  .mem-dot.offline { background: #9ca3af; }
+  .mem-name { font-size: 12px; color: var(--color-text-primary); }
+  .mem-pts { font-size: 11px; color: var(--color-text-secondary); margin-left: auto; }
+
+  /* ACHIEVEMENT VAULT */
+  .vault-tabs { display: flex; gap: 2px; background: var(--color-background-secondary); border-radius: 8px; padding: 3px; margin-bottom: 16px; border: 0.5px solid var(--color-border-tertiary); }
+  .vault-tab { flex: 1; text-align: center; padding: 6px; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); border-radius: 6px; cursor: pointer; }
+  .vault-tab.active { background: var(--color-background-primary); color: var(--color-text-primary); border: 0.5px solid var(--color-border-tertiary); }
+
+  .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .cert-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; overflow: hidden; }
+  .cert-visual { height: 90px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .cert-visual-inner { text-align: center; z-index: 1; }
+  .cert-visual-icon { font-size: 30px; }
+  .cert-visual-text { font-size: 10px; font-weight: 500; margin-top: 2px; }
+  .cert-body { padding: 10px 12px; }
+  .cert-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+  .cert-issuer { font-size: 11px; color: var(--color-text-secondary); }
+  .cert-date { font-size: 11px; color: var(--color-text-secondary); margin-top: 6px; display: flex; justify-content: space-between; }
+  .cert-verified { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; background: #d1fae5; color: #065f46; padding: 2px 7px; border-radius: 10px; }
+
+  /* ACADEMIC HUB */
+  .schedule-grid { display: grid; grid-template-columns: 60px repeat(5, 1fr); gap: 2px; }
+  .sched-header { font-size: 11px; font-weight: 500; text-align: center; padding: 6px 4px; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: 4px; }
+  .sched-time { font-size: 10px; color: var(--color-text-secondary); padding: 4px; display: flex; align-items: flex-start; padding-top: 6px; }
+  .sched-cell { min-height: 48px; border-radius: 4px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+  .sched-class { border-radius: 4px; padding: 5px 7px; height: 100%; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+  .sched-class-name { font-size: 11px; font-weight: 500; line-height: 1.3; }
+  .sched-class-room { font-size: 10px; opacity: 0.7; margin-top: 1px; }
+
+  .krs-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .krs-table th { background: var(--color-background-secondary); padding: 8px 12px; text-align: left; font-weight: 500; font-size: 11px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .krs-table td { padding: 9px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .krs-table tr:last-child td { border-bottom: none; }
+  .grade-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+
+  .presensi-bar { height: 8px; border-radius: 4px; overflow: hidden; background: var(--color-background-secondary); margin-top: 4px; }
+  .presensi-fill { height: 100%; border-radius: 4px; }
+</style>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">UQ</div>
+        <div>
+          <div class="logo-text">UniQuest</div>
+          <div class="logo-sub">Learning Platform</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Gamification Hub</div>
+      <div class="nav-item" onclick="showPage('questmap')">
+        <i class="ti ti-map-2" aria-hidden="true"></i> Quest Map
+      </div>
+      <div class="nav-item" onclick="showPage('leaderboard')">
+        <i class="ti ti-trophy" aria-hidden="true"></i> Leaderboard
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="showPage('intelhub')">
+        <i class="ti ti-messages" aria-hidden="true"></i> Intel Hub
+        <span class="nav-badge">5</span>
+      </div>
+      <div class="nav-item" onclick="showPage('vault')">
+        <i class="ti ti-medal" aria-hidden="true"></i> Achievement Vault
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Academic Hub</div>
+      <div class="nav-item" onclick="showPage('jadwal')">
+        <i class="ti ti-calendar" aria-hidden="true"></i> Jadwal Kuliah
+      </div>
+      <div class="nav-item" onclick="showPage('krs')">
+        <i class="ti ti-file-text" aria-hidden="true"></i> KRS & KHS
+      </div>
+      <div class="nav-item" onclick="showPage('presensi')">
+        <i class="ti ti-check" aria-hidden="true"></i> Presensi
+      </div>
+      <div class="nav-item" onclick="showPage('tugasakhir')">
+        <i class="ti ti-school" aria-hidden="true"></i> Tugas Akhir & SKPI
+      </div>
+      <div class="nav-item" onclick="showPage('wisuda')">
+        <i class="ti ti-certificate" aria-hidden="true"></i> Lulusan & Wisuda
+      </div>
+    </div>
+
+    <div class="user-info">
+      <div class="avatar-sm">FA</div>
+      <div>
+        <div class="user-name">Farid A.</div>
+        <div class="user-role">Level 9 · Scholar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-search"><i class="ti ti-search" aria-hidden="true"></i> Cari...</div>
+      <div class="topbar-actions">
+        <div class="icon-btn notif-dot"><i class="ti ti-bell" aria-hidden="true"></i></div>
+        <div class="icon-btn"><i class="ti ti-settings" aria-hidden="true"></i></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="profile-banner">
+          <div class="banner-bg"><div class="banner-dots"></div></div>
+          <div class="profile-info">
+            <div class="avatar-lg">FA</div>
+            <div class="profile-meta">
+              <div class="profile-name">Farid Abdillah</div>
+              <div class="profile-prodi">Ilmu Perpustakaan · Semester 5 · NIM 20230012</div>
+              <div class="profile-badges-row">
+                <span class="chip chip-purple"><i class="ti ti-star" aria-hidden="true"></i> Scholar</span>
+                <span class="chip chip-blue">Level 9</span>
+                <span class="chip chip-amber"><i class="ti ti-flame" aria-hidden="true"></i> 14-Day Streak</span>
+                <span class="chip chip-teal"><i class="ti ti-shield-check" aria-hidden="true"></i> Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-accent" style="background:#7c5cfc"></div>
+            <div class="stat-label"><i class="ti ti-star" style="font-size:13px;color:#7c5cfc" aria-hidden="true"></i> Total XP</div>
+            <div class="stat-value">4,280</div>
+            <div class="stat-sub">+120 minggu ini</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:71%;background:#7c5cfc"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-accent" style="background:#4f8ef7"></div>
+            <div class="stat-label"><i class="ti ti-map-2" style="font-size:13px;color:#4f8ef7" aria-hidden="true"></i> Quest Selesai</div>
+            <div class="stat-value">34</div>
+            <div class="stat-sub">dari 48 quest total</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:71%;background:#4f8ef7"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-accent" style="background:#f59e0b"></div>
+            <div class="stat-label"><i class="ti ti-medal" style="font-size:13px;color:#f59e0b" aria-hidden="true"></i> Badge Diraih</div>
+            <div class="stat-value">12</div>
+            <div class="stat-sub">2 badge baru bulan ini</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:55%;background:#f59e0b"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-accent" style="background:#10b981"></div>
+            <div class="stat-label"><i class="ti ti-trophy" style="font-size:13px;color:#10b981" aria-hidden="true"></i> Ranking</div>
+            <div class="stat-value">#7</div>
+            <div class="stat-sub">dari 120 mahasiswa</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:85%;background:#10b981"></div></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-medal" style="color:#f59e0b" aria-hidden="true"></i> Badge Terkini</div>
+              <span class="card-link">Lihat semua →</span>
+            </div>
+            <div class="badge-grid">
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#fef3c7">🏆</div>
+                <div class="badge-name">Team Leader</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#dbeafe">📚</div>
+                <div class="badge-name">Bookworm</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#ede9fe">⚡</div>
+                <div class="badge-name">Fast Learner</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#d1fae5">🛡️</div>
+                <div class="badge-name">Fact Checker</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#fce7f3">🎯</div>
+                <div class="badge-name">On Target</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#f0fdf4">🌱</div>
+                <div class="badge-name">Growth Mind</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#fff7ed">🔥</div>
+                <div class="badge-name">14-Day Streak</div>
+              </div>
+              <div class="badge-item">
+                <div class="badge-icon" style="background:#f0f9ff; opacity:0.45">🔒</div>
+                <div class="badge-name" style="opacity:0.45">Locked</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-trophy" style="color:#7c5cfc" aria-hidden="true"></i> Leaderboard</div>
+              <span class="card-link">Lihat semua →</span>
+            </div>
+            <div class="lb-item"><div class="lb-rank gold">🥇</div><div class="lb-avatar" style="background:#f59e0b">RD</div><div class="lb-name">Rizka D.</div><div class="lb-pts">6,200 XP</div></div>
+            <div class="lb-item"><div class="lb-rank silver">🥈</div><div class="lb-avatar" style="background:#6366f1">AN</div><div class="lb-name">Ari N.</div><div class="lb-pts">5,880 XP</div></div>
+            <div class="lb-item"><div class="lb-rank bronze">🥉</div><div class="lb-avatar" style="background:#10b981">DW</div><div class="lb-name">Dewi W.</div><div class="lb-pts">5,640 XP</div></div>
+            <div class="lb-item"><div class="lb-rank" style="font-size:10px;color:#9ca3af">4</div><div class="lb-avatar" style="background:#ec4899">SM</div><div class="lb-name">Sari M.</div><div class="lb-pts">5,120 XP</div></div>
+            <div class="lb-item" style="background:rgba(124,92,252,0.06);border-radius:6px;padding:6px 4px;"><div class="lb-rank" style="color:#7c5cfc;font-size:10px;font-weight:700">7</div><div class="lb-avatar" style="background:#7c5cfc">FA</div><div class="lb-name" style="font-weight:500;color:#7c5cfc">Kamu · Farid A.</div><div class="lb-pts">4,280 XP</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="ti ti-map-2" style="color:#4f8ef7" aria-hidden="true"></i> Progress Quest Aktif — Level 9: Information Architecture</div>
+            <span class="chip chip-blue">Foundation Phase</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div style="background:#ede9fe;border-radius:8px;padding:12px">
+              <div style="font-size:11px;color:#5b21b6;font-weight:500;margin-bottom:4px"><i class="ti ti-sword" aria-hidden="true"></i> Main Campaign</div>
+              <div style="font-size:12px;color:#6d28d9">Arsitektur Informasi Digital</div>
+              <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:75%;background:#7c5cfc"></div></div>
+              <div style="font-size:11px;color:#7c5cfc;margin-top:4px">75% · 3/4 misi</div>
+            </div>
+            <div style="background:#dbeafe;border-radius:8px;padding:12px">
+              <div style="font-size:11px;color:#1e40af;font-weight:500;margin-bottom:4px"><i class="ti ti-target" aria-hidden="true"></i> Tactical Quest</div>
+              <div style="font-size:12px;color:#1d4ed8">Studi Kasus: Perpustakaan UNAIR</div>
+              <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:50%;background:#4f8ef7"></div></div>
+              <div style="font-size:11px;color:#4f8ef7;margin-top:4px">50% · 1/2 misi</div>
+            </div>
+            <div style="background:#fef3c7;border-radius:8px;padding:12px">
+              <div style="font-size:11px;color:#92400e;font-weight:500;margin-bottom:4px"><i class="ti ti-sparkles" aria-hidden="true"></i> Skill Spark</div>
+              <div style="font-size:12px;color:#b45309">Presentasi: Pitching Ide</div>
+              <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:0%;background:#f59e0b"></div></div>
+              <div style="font-size:11px;color:#f59e0b;margin-top:4px">Belum dimulai</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUEST MAP -->
+      <div class="page" id="page-questmap">
+        <div class="quest-header">
+          <div class="quest-header-left">
+            <h2>Quest Map — Semester Ganjil 2025/2026</h2>
+            <p>Selesaikan semua level untuk meraih gelar Master Scholar</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div class="semester-badge">
+              <div class="val">9</div>
+              <div class="lbl">Level Aktif</div>
+            </div>
+            <div class="semester-badge">
+              <div class="val">4,280</div>
+              <div class="lbl">Total XP</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quest-path">
+          <div class="quest-phase">
+            <div class="phase-label">Foundation Phase — Level 1–7</div>
+            <div class="levels-grid">
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 1</div>
+                <div class="level-icon">📖</div>
+                <div class="level-name">Pengantar Ilmu Perpustakaan</div>
+                <div class="level-xp" style="color:#7c5cfc">+250 XP</div>
+              </div>
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 2</div>
+                <div class="level-icon">🔍</div>
+                <div class="level-name">Penelusuran Informasi</div>
+                <div class="level-xp" style="color:#7c5cfc">+280 XP</div>
+              </div>
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 3</div>
+                <div class="level-icon">🗂️</div>
+                <div class="level-name">Katalogisasi & Klasifikasi</div>
+                <div class="level-xp" style="color:#7c5cfc">+300 XP</div>
+              </div>
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 4</div>
+                <div class="level-icon">💾</div>
+                <div class="level-name">Manajemen Rekod Digital</div>
+                <div class="level-xp" style="color:#7c5cfc">+310 XP</div>
+              </div>
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 5</div>
+                <div class="level-icon">📊</div>
+                <div class="level-name">Literasi Informasi Dasar</div>
+                <div class="level-xp" style="color:#7c5cfc">+320 XP</div>
+              </div>
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 6</div>
+                <div class="level-icon">🌐</div>
+                <div class="level-name">Layanan Referensi Digital</div>
+                <div class="level-xp" style="color:#7c5cfc">+330 XP</div>
+              </div>
+              <div class="level-node done">
+                <div class="level-check"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 7</div>
+                <div class="level-icon">🧠</div>
+                <div class="level-name">Knowledge Organization</div>
+                <div class="level-xp" style="color:#7c5cfc">+340 XP</div>
+              </div>
+              <div class="level-node boss">
+                <div class="level-check" style="background:#f59e0b"><i class="ti ti-check"></i></div>
+                <div class="level-num">Level 8</div>
+                <div class="level-icon">⚔️</div>
+                <div class="level-name">Mid-Season Boss — UTS</div>
+                <div class="level-xp" style="color:#f59e0b">+500 XP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quest-phase">
+            <div class="phase-label">Synergy Phase — Level 9–15 (Kolaborasi Kelompok)</div>
+            <div class="levels-grid">
+              <div class="level-node active">
+                <div class="level-num">Level 9</div>
+                <div class="level-icon">🗺️</div>
+                <div class="level-name">Information Architecture</div>
+                <div class="level-xp" style="color:rgba(255,255,255,0.7)">+360 XP</div>
+              </div>
+              <div class="level-node locked">
+                <div class="level-num">Level 10</div>
+                <div class="level-icon">🔒</div>
+                <div class="level-name">Data Curation & Ethics</div>
+                <div class="level-xp">+370 XP</div>
+              </div>
+              <div class="level-node locked">
+                <div class="level-num">Level 11</div>
+                <div class="level-icon">🔒</div>
+                <div class="level-name">UX untuk Perpustakaan</div>
+                <div class="level-xp">+380 XP</div>
+              </div>
+              <div class="level-node locked">
+                <div class="level-num">Level 12</div>
+                <div class="level-icon">🔒</div>
+                <div class="level-name">Open Access & Repository</div>
+                <div class="level-xp">+390 XP</div>
+              </div>
+              <div class="level-node locked">
+                <div class="level-num">Level 13</div>
+                <div class="level-icon">🔒</div>
+                <div class="level-name">Research Data Mgmt</div>
+                <div class="level-xp">+400 XP</div>
+              </div>
+              <div class="level-node locked">
+                <div class="level-num">Level 14</div>
+                <div class="level-icon">🔒</div>
+                <div class="level-name">Proyek Kolaborasi Lintas MK</div>
+                <div class="level-xp">+420 XP</div>
+              </div>
+              <div class="level-node locked">
+                <div class="level-num">Level 15</div>
+                <div class="level-icon">🔒</div>
+                <div class="level-name">Inovasi Layanan Informasi</div>
+                <div class="level-xp">+440 XP</div>
+              </div>
+              <div class="level-node locked" style="opacity:0.4;border:1.5px dashed #7c3aed">
+                <div class="level-num">Level 16</div>
+                <div class="level-icon">🏆</div>
+                <div class="level-name">Final Quest — UAS</div>
+                <div class="level-xp">+600 XP</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div class="page" id="page-leaderboard">
+        <div class="lb-page-header">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="color:white;font-size:18px;font-weight:500">Papan Peringkat</div>
+              <div style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:3px">Semester Ganjil 2025/2026 · Ilmu Perpustakaan</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <div style="background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);font-size:12px;padding:6px 12px;border-radius:6px;cursor:pointer">Angkatan 2023</div>
+              <div style="background:#7c5cfc;color:white;font-size:12px;padding:6px 12px;border-radius:6px;cursor:pointer">Semua Angkatan</div>
+            </div>
+          </div>
+          <div class="lb-top3">
+            <div class="lb-podium second">
+              <div class="lb-pod-rank">🥈</div>
+              <div class="lb-pod-avatar" style="background:#6366f1">AN</div>
+              <div class="lb-pod-name">Ari Nugroho</div>
+              <div class="lb-pod-pts">5,880 XP</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px">Level 11</div>
+            </div>
+            <div class="lb-podium first" style="margin-bottom:-8px">
+              <div class="lb-pod-rank" style="font-size:26px">👑</div>
+              <div class="lb-pod-avatar" style="background:#f59e0b;width:52px;height:52px;font-size:20px">RD</div>
+              <div class="lb-pod-name">Rizka Dewanti</div>
+              <div class="lb-pod-pts" style="font-size:15px">6,200 XP</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px">Level 12</div>
+            </div>
+            <div class="lb-podium third">
+              <div class="lb-pod-rank">🥉</div>
+              <div class="lb-pod-avatar" style="background:#10b981">DW</div>
+              <div class="lb-pod-name">Dewi Wulandari</div>
+              <div class="lb-pod-pts" style="color:#d97706">5,640 XP</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px">Level 11</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lb-full-list">
+          <div class="lb-full-item"><div class="lb-full-rank" style="color:#f59e0b">1</div><div class="lb-full-avatar" style="background:#f59e0b">RD</div><div style="flex:1"><div class="lb-full-name">Rizka Dewanti</div><div class="lb-full-level">Level 12 · Master</div></div><div class="lb-full-pts">6,200 XP</div></div>
+          <div class="lb-full-item"><div class="lb-full-rank" style="color:#9ca3af">2</div><div class="lb-full-avatar" style="background:#6366f1">AN</div><div style="flex:1"><div class="lb-full-name">Ari Nugroho</div><div class="lb-full-level">Level 11 · Expert</div></div><div class="lb-full-pts">5,880 XP</div></div>
+          <div class="lb-full-item"><div class="lb-full-rank" style="color:#d97706">3</div><div class="lb-full-avatar" style="background:#10b981">DW</div><div style="flex:1"><div class="lb-full-name">Dewi Wulandari</div><div class="lb-full-level">Level 11 · Expert</div></div><div class="lb-full-pts">5,640 XP</div></div>
+          <div class="lb-full-item"><div class="lb-full-rank">4</div><div class="lb-full-avatar" style="background:#ec4899">SM</div><div style="flex:1"><div class="lb-full-name">Sari Maharani</div><div class="lb-full-level">Level 10 · Advanced</div></div><div class="lb-full-pts">5,120 XP</div></div>
+          <div class="lb-full-item"><div class="lb-full-rank">5</div><div class="lb-full-avatar" style="background:#0ea5e9">BF</div><div style="flex:1"><div class="lb-full-name">Bintang Fahri</div><div class="lb-full-level">Level 10 · Advanced</div></div><div class="lb-full-pts">4,980 XP</div></div>
+          <div class="lb-full-item"><div class="lb-full-rank">6</div><div class="lb-full-avatar" style="background:#8b5cf6">LR</div><div style="flex:1"><div class="lb-full-name">Laila Rahmah</div><div class="lb-full-level">Level 9 · Scholar</div></div><div class="lb-full-pts">4,420 XP</div></div>
+          <div class="lb-full-item me"><div class="lb-full-rank" style="color:#7c5cfc;font-weight:700">7</div><div class="lb-full-avatar" style="background:#7c5cfc;border:2px solid #c4b5fd">FA</div><div style="flex:1"><div class="lb-full-name" style="color:#7c5cfc;font-weight:500">Farid Abdillah <span style="font-size:11px;background:#ede9fe;color:#5b21b6;padding:1px 6px;border-radius:8px;font-weight:400">Kamu</span></div><div class="lb-full-level">Level 9 · Scholar</div></div><div class="lb-full-pts">4,280 XP</div></div>
+          <div class="lb-full-item"><div class="lb-full-rank">8</div><div class="lb-full-avatar" style="background:#f97316">KS</div><div style="flex:1"><div class="lb-full-name">Kania Syachra</div><div class="lb-full-level">Level 9 · Scholar</div></div><div class="lb-full-pts">4,100 XP</div></div>
+        </div>
+      </div>
+
+      <!-- INTEL HUB -->
+      <div class="page" id="page-intelhub">
+        <div class="intel-layout">
+          <div class="intel-sidebar">
+            <div class="intel-guild">
+              <div class="intel-guild-name">🏛️ Ilmu Perpustakaan</div>
+              <div class="intel-guild-sub">120 anggota aktif</div>
+            </div>
+            <div class="intel-ch-section">
+              <div class="intel-ch-label">Umum</div>
+              <div class="intel-ch"><span class="intel-ch-icon">#</span> pengumuman</div>
+              <div class="intel-ch active"><span class="intel-ch-icon">#</span> intel-umum <span class="intel-unread">3</span></div>
+              <div class="intel-ch"><span class="intel-ch-icon">#</span> resources-share</div>
+            </div>
+            <div class="intel-ch-section">
+              <div class="intel-ch-label">Mata Kuliah</div>
+              <div class="intel-ch"><span class="intel-ch-icon">#</span> arsitektur-info <span class="intel-unread">5</span></div>
+              <div class="intel-ch"><span class="intel-ch-icon">#</span> literasi-digital</div>
+              <div class="intel-ch"><span class="intel-ch-icon">#</span> katalogisasi</div>
+              <div class="intel-ch"><span class="intel-ch-icon">#</span> manajemen-rekod</div>
+            </div>
+            <div class="intel-ch-section">
+              <div class="intel-ch-label">Diskusi Kritis</div>
+              <div class="intel-ch"><span class="intel-ch-icon">⚡</span> fact-check-zone</div>
+              <div class="intel-ch"><span class="intel-ch-icon">🔍</span> isu-terkini</div>
+            </div>
+          </div>
+
+          <div class="intel-main">
+            <div class="intel-topbar">
+              <i class="ti ti-hash" style="font-size:15px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+              <span class="intel-ch-name">intel-umum</span>
+              <span class="intel-ch-desc">Diskusi umum dengan reward XP untuk argumen berbasis sumber</span>
+            </div>
+            <div class="intel-msgs">
+              <div style="text-align:center;font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:20px;padding:3px 12px;align-self:center">Hari ini</div>
+
+              <div class="msg-group">
+                <div class="msg-avatar" style="background:#f59e0b">RD</div>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Rizka Dewanti</span><span class="msg-time">09:14</span><span class="msg-pts-badge">+15 XP</span></div>
+                  <div class="msg-text">Ada yang udah baca paper terbaru soal AI-assisted cataloging di perpustakaan nasional? Ternyata akurasi subjek heading-nya bisa mencapai 87% — cukup signifikan!</div>
+                  <div class="msg-source"><i class="ti ti-link" style="font-size:12px" aria-hidden="true"></i> Sumber: Journal of Library Science 2025</div>
+                  <div class="msg-reactions"><span class="reaction">👍 8</span><span class="reaction">🔥 5</span><span class="reaction">📖 3</span></div>
+                </div>
+              </div>
+
+              <div class="msg-group">
+                <div class="msg-avatar" style="background:#6366f1">AN</div>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Ari Nugroho</span><span class="msg-time">09:31</span><span class="msg-pts-badge">+20 XP</span></div>
+                  <div class="msg-text">Menarik! Tapi perlu diperhatikan bahwa 87% itu dalam konteks MARC 21 — untuk metadata lokal koleksi naskah kuno, akurasinya turun jauh ke sekitar 61% menurut riset LIPI 2024. Jadi konteksnya penting banget.</div>
+                  <div class="msg-source"><i class="ti ti-link" style="font-size:12px" aria-hidden="true"></i> Sumber: LIPI Research Report on Digital Heritage 2024</div>
+                  <div class="msg-reactions"><span class="reaction">🧠 12</span><span class="reaction">✅ 7</span></div>
+                </div>
+              </div>
+
+              <div class="msg-group">
+                <div class="msg-avatar" style="background:#7c5cfc">FA</div>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Farid Abdillah</span><span class="msg-time">09:45</span><span class="msg-pts-badge">+18 XP</span></div>
+                  <div class="msg-text">Setuju sama Ari. Dan kalau kita lihat dari perspektif IFLA, standarnya beda lagi. Mungkin kita perlu buat perbandingan sistematis untuk tugas Intel Hub minggu ini?</div>
+                  <div class="msg-reactions"><span class="reaction">💡 9</span><span class="reaction">👍 6</span></div>
+                </div>
+              </div>
+
+              <div class="msg-group">
+                <div class="msg-avatar" style="background:#ec4899">SM</div>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Sari Maharani</span><span class="msg-time">10:02</span></div>
+                  <div class="msg-text">Ada yang bisa share link paper LIPI-nya? Mau baca lebih lanjut sebelum ikut diskusi 🙏</div>
+                  <div class="msg-reactions"><span class="reaction">👍 4</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="intel-input-area">
+              <div class="intel-input">
+                <i class="ti ti-plus" style="font-size:16px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+                <div class="intel-input-field">Tulis diskusi + lampirkan sumber untuk bonus XP...</div>
+                <i class="ti ti-link" style="font-size:15px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+                <i class="ti ti-send" style="font-size:15px;color:#7c5cfc" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="intel-members">
+            <div class="intel-mem-title">Online — 8</div>
+            <div class="mem-item"><div class="mem-dot online"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">RD</div><div class="mem-name" style="font-size:12px">Rizka D.</div><div class="mem-pts">L12</div></div>
+            <div class="mem-item"><div class="mem-dot online"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#6366f1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">AN</div><div class="mem-name" style="font-size:12px">Ari N.</div><div class="mem-pts">L11</div></div>
+            <div class="mem-item" style="background:rgba(124,92,252,0.08);border-radius:4px;padding:3px 4px"><div class="mem-dot online"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#7c5cfc;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">FA</div><div class="mem-name" style="font-size:12px;color:#7c5cfc">Farid A.</div><div class="mem-pts" style="color:#7c5cfc">L9</div></div>
+            <div class="mem-item"><div class="mem-dot online"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">DW</div><div class="mem-name" style="font-size:12px">Dewi W.</div><div class="mem-pts">L11</div></div>
+            <div class="mem-item"><div class="mem-dot online"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#ec4899;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">SM</div><div class="mem-name" style="font-size:12px">Sari M.</div><div class="mem-pts">L10</div></div>
+            <div class="mem-item"><div class="mem-dot offline"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">KS</div><div class="mem-name" style="font-size:12px;opacity:0.5">Kania S.</div><div class="mem-pts" style="opacity:0.5">L9</div></div>
+            <div class="intel-mem-title" style="margin-top:10px">Offline — 3</div>
+            <div class="mem-item"><div class="mem-dot offline"></div><div class="mem-avatar" style="width:22px;height:22px;border-radius:50%;background:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:white">BF</div><div class="mem-name" style="font-size:12px;opacity:0.5">Bintang F.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENT VAULT -->
+      <div class="page" id="page-vault">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:12px;padding:16px 20px;color:white">
+          <div style="flex:1">
+            <div style="font-size:16px;font-weight:500">Achievement Vault</div>
+            <div style="font-size:12px;opacity:0.55;margin-top:2px">Rekam jejak kompetensi & pencapaianmu</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div style="text-align:center;background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 14px"><div style="font-size:18px;font-weight:500">12</div><div style="font-size:10px;opacity:0.5">Badge</div></div>
+            <div style="text-align:center;background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 14px"><div style="font-size:18px;font-weight:500">5</div><div style="font-size:10px;opacity:0.5">Sertifikat</div></div>
+            <div style="text-align:center;background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 14px"><div style="font-size:18px;font-weight:500">8</div><div style="font-size:10px;opacity:0.5">Proyek</div></div>
+          </div>
+        </div>
+        <div class="vault-tabs">
+          <div class="vault-tab active">🏆 Sertifikat</div>
+          <div class="vault-tab">🎖️ Badge</div>
+          <div class="vault-tab">📁 Portofolio</div>
+          <div class="vault-tab">🌟 Micro-credential</div>
+        </div>
+        <div class="cert-grid">
+          <div class="cert-card">
+            <div class="cert-visual" style="background:linear-gradient(135deg,#312e81,#4f46e5)">
+              <div class="cert-visual-inner">
+                <div style="font-size:32px">🏆</div>
+                <div style="color:rgba(255,255,255,0.8);font-size:10px;font-weight:500;margin-top:4px">CERTIFICATE OF COMPLETION</div>
+              </div>
+            </div>
+            <div class="cert-body">
+              <div class="cert-name">Manajemen Arsip Digital</div>
+              <div class="cert-issuer">Dikeluarkan oleh UniQuest · Program Ilmu Perpustakaan</div>
+              <div class="cert-date"><span>Maret 2025</span><span class="cert-verified"><i class="ti ti-shield-check" style="font-size:12px" aria-hidden="true"></i> Terverifikasi</span></div>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-visual" style="background:linear-gradient(135deg,#065f46,#059669)">
+              <div class="cert-visual-inner">
+                <div style="font-size:32px">📚</div>
+                <div style="color:rgba(255,255,255,0.8);font-size:10px;font-weight:500;margin-top:4px">SKILL CERTIFICATION</div>
+              </div>
+            </div>
+            <div class="cert-body">
+              <div class="cert-name">Literasi Informasi Lanjutan</div>
+              <div class="cert-issuer">Dikeluarkan oleh BNSP · Validated</div>
+              <div class="cert-date"><span>Januari 2025</span><span class="cert-verified"><i class="ti ti-shield-check" style="font-size:12px" aria-hidden="true"></i> BNSP</span></div>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-visual" style="background:linear-gradient(135deg,#92400e,#d97706)">
+              <div class="cert-visual-inner">
+                <div style="font-size:32px">⭐</div>
+                <div style="color:rgba(255,255,255,0.8);font-size:10px;font-weight:500;margin-top:4px">BEST PROJECT AWARD</div>
+              </div>
+            </div>
+            <div class="cert-body">
+              <div class="cert-name">Proyek Digitalisasi Koleksi Lokal</div>
+              <div class="cert-issuer">UniQuest Synergy Phase · Semester Genap 2024</div>
+              <div class="cert-date"><span>Juni 2024</span><span class="cert-verified"><i class="ti ti-star" style="font-size:12px" aria-hidden="true"></i> Top 5%</span></div>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-visual" style="background:linear-gradient(135deg,#7c3aed,#ec4899)">
+              <div class="cert-visual-inner">
+                <div style="font-size:32px">🔍</div>
+                <div style="color:rgba(255,255,255,0.8);font-size:10px;font-weight:500;margin-top:4px">INTEL HUB AWARD</div>
+              </div>
+            </div>
+            <div class="cert-body">
+              <div class="cert-name">Top Contributor — Intel Hub</div>
+              <div class="cert-issuer">Penghargaan Diskusi Kritis Terbaik Q1 2025</div>
+              <div class="cert-date"><span>April 2025</span><span class="cert-verified"><i class="ti ti-award" style="font-size:12px" aria-hidden="true"></i> Verified</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JADWAL -->
+      <div class="page" id="page-jadwal">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Jadwal Kuliah — Semester Ganjil 2025/2026</div>
+          <div class="chip chip-blue">Minggu ke-9 dari 16</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="schedule-grid">
+            <div class="sched-header"></div>
+            <div class="sched-header">Senin</div>
+            <div class="sched-header">Selasa</div>
+            <div class="sched-header">Rabu</div>
+            <div class="sched-header">Kamis</div>
+            <div class="sched-header">Jumat</div>
+
+            <div class="sched-time">07:00</div>
+            <div class="sched-cell"></div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#ede9fe"><div class="sched-class-name" style="color:#5b21b6">Arsitektur Informasi</div><div class="sched-class-room" style="color:#7c5cfc">R.301 · Bu Anita</div></div></div>
+            <div class="sched-cell"></div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#dbeafe"><div class="sched-class-name" style="color:#1e40af">Manajemen Rekod</div><div class="sched-class-room" style="color:#4f8ef7">R.204 · Pak Budi</div></div></div>
+            <div class="sched-cell"></div>
+
+            <div class="sched-time">09:00</div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#fef3c7"><div class="sched-class-name" style="color:#92400e">Literasi Informasi</div><div class="sched-class-room" style="color:#b45309">R.101 · Bu Sari</div></div></div>
+            <div class="sched-cell"></div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#d1fae5"><div class="sched-class-name" style="color:#065f46">Open Access & Repo</div><div class="sched-class-room" style="color:#059669">Lab Komputer · Online</div></div></div>
+            <div class="sched-cell"></div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#fce7f3"><div class="sched-class-name" style="color:#9d174d">Penelusuran Info</div><div class="sched-class-room" style="color:#db2777">R.Seminar</div></div></div>
+
+            <div class="sched-time">13:00</div>
+            <div class="sched-cell"></div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#e0f2fe"><div class="sched-class-name" style="color:#075985">Knowledge Org.</div><div class="sched-class-room" style="color:#0284c7">R.401 · Pak Dedi</div></div></div>
+            <div class="sched-cell"></div>
+            <div class="sched-cell" style="padding:0"><div class="sched-class" style="background:#ede9fe"><div class="sched-class-name" style="color:#5b21b6">Arsitektur Info. (Lab)</div><div class="sched-class-room" style="color:#7c5cfc">Lab Digital</div></div></div>
+            <div class="sched-cell"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="ti ti-alert-triangle" style="color:#f59e0b" aria-hidden="true"></i> Jadwal Ujian Mendatang</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:#fff7ed;border-radius:8px;border-left:4px solid #f59e0b">
+              <div style="background:#f59e0b;color:white;border-radius:6px;padding:6px 10px;text-align:center;min-width:48px"><div style="font-size:16px;font-weight:500">12</div><div style="font-size:10px">Jun</div></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#92400e">UTS — Arsitektur Informasi</div><div style="font-size:11px;color:#b45309">09:00–11:00 · Ruang 201 · Closed Book</div></div>
+              <span class="chip chip-amber">24 hari lagi</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:#f0fdf4;border-radius:8px;border-left:4px solid #10b981">
+              <div style="background:#10b981;color:white;border-radius:6px;padding:6px 10px;text-align:center;min-width:48px"><div style="font-size:16px;font-weight:500">18</div><div style="font-size:10px">Jun</div></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#065f46">UTS — Literasi Informasi</div><div style="font-size:11px;color:#059669">13:00–15:00 · Online · Open Book</div></div>
+              <span class="chip chip-teal">30 hari lagi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KRS KHS -->
+      <div class="page" id="page-krs">
+        <div class="two-col" style="margin-bottom:14px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-file-text" style="color:#4f8ef7" aria-hidden="true"></i> KRS — Semester Ganjil 2025/2026</div>
+              <span class="chip chip-blue">20 SKS</span>
+            </div>
+            <table class="krs-table">
+              <tr><th>Mata Kuliah</th><th>SKS</th><th>Kelas</th></tr>
+              <tr><td>Arsitektur Informasi</td><td>3</td><td>A</td></tr>
+              <tr><td>Manajemen Rekod Digital</td><td>3</td><td>B</td></tr>
+              <tr><td>Literasi Informasi Lanjutan</td><td>3</td><td>A</td></tr>
+              <tr><td>Open Access & Repository</td><td>2</td><td>A</td></tr>
+              <tr><td>Knowledge Organization</td><td>3</td><td>C</td></tr>
+              <tr><td>Penelusuran Informasi</td><td>3</td><td>A</td></tr>
+              <tr><td>Seminar Ilmu Perpustakaan</td><td>3</td><td>A</td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-chart-bar" style="color:#7c5cfc" aria-hidden="true"></i> KHS — Semester Genap 2024/2025</div>
+              <span class="chip chip-purple">IPK 3.71</span>
+            </div>
+            <table class="krs-table">
+              <tr><th>Mata Kuliah</th><th>Nilai</th><th>Grade</th></tr>
+              <tr><td>Katalogisasi & Klasifikasi</td><td>88</td><td><span class="grade-pill" style="background:#ede9fe;color:#5b21b6">A</span></td></tr>
+              <tr><td>Manajemen Rekod</td><td>84</td><td><span class="grade-pill" style="background:#dbeafe;color:#1e40af">A-</span></td></tr>
+              <tr><td>Literasi Informasi</td><td>91</td><td><span class="grade-pill" style="background:#d1fae5;color:#065f46">A</span></td></tr>
+              <tr><td>Layanan Referensi</td><td>79</td><td><span class="grade-pill" style="background:#fef3c7;color:#92400e">B+</span></td></tr>
+              <tr><td>Knowledge Org.</td><td>86</td><td><span class="grade-pill" style="background:#ede9fe;color:#5b21b6">A-</span></td></tr>
+              <tr><td>Penelusuran Info</td><td>82</td><td><span class="grade-pill" style="background:#dbeafe;color:#1e40af">A-</span></td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="ti ti-chart-line" style="color:#10b981" aria-hidden="true"></i> Rekap IPK per Semester</div></div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+            <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:8px"><div style="font-size:10px;color:#065f46">Sem. 1</div><div style="font-size:18px;font-weight:500;color:#059669">3.45</div></div>
+            <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:8px"><div style="font-size:10px;color:#065f46">Sem. 2</div><div style="font-size:18px;font-weight:500;color:#059669">3.58</div></div>
+            <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:8px"><div style="font-size:10px;color:#065f46">Sem. 3</div><div style="font-size:18px;font-weight:500;color:#059669">3.62</div></div>
+            <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:8px"><div style="font-size:10px;color:#065f46">Sem. 4</div><div style="font-size:18px;font-weight:500;color:#059669">3.71</div></div>
+            <div style="text-align:center;padding:10px;background:#ede9fe;border-radius:8px;border:1.5px solid #7c5cfc"><div style="font-size:10px;color:#5b21b6">IPK Saat Ini</div><div style="font-size:20px;font-weight:500;color:#7c5cfc">3.71</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRESENSI -->
+      <div class="page" id="page-presensi">
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-header"><div class="card-title"><i class="ti ti-check" style="color:#10b981" aria-hidden="true"></i> Rekap Presensi Kuliah</div><span class="chip chip-teal">Semester Ganjil 2025/2026</span></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--color-text-primary)">Arsitektur Informasi</span><span style="color:#7c5cfc;font-weight:500">14/16 · 87.5%</span></div>
+              <div class="presensi-bar"><div class="presensi-fill" style="width:87.5%;background:#7c5cfc"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Manajemen Rekod Digital</span><span style="color:#10b981;font-weight:500">16/16 · 100%</span></div>
+              <div class="presensi-bar"><div class="presensi-fill" style="width:100%;background:#10b981"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Literasi Informasi</span><span style="color:#10b981;font-weight:500">15/16 · 93.7%</span></div>
+              <div class="presensi-bar"><div class="presensi-fill" style="width:93.7%;background:#10b981"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Open Access & Repo</span><span style="color:#f59e0b;font-weight:500">11/16 · 68.7%</span></div>
+              <div class="presensi-bar"><div class="presensi-fill" style="width:68.7%;background:#f59e0b"></div></div>
+              <div style="font-size:11px;color:#f59e0b;margin-top:2px">⚠️ Di bawah batas minimum 75%</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Knowledge Organization</span><span style="color:#10b981;font-weight:500">14/16 · 87.5%</span></div>
+              <div class="presensi-bar"><div class="presensi-fill" style="width:87.5%;background:#10b981"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TUGAS AKHIR -->
+      <div class="page" id="page-tugasakhir">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-school" style="color:#7c5cfc" aria-hidden="true"></i> Progress Tugas Akhir</div></div>
+            <div style="margin-bottom:12px">
+              <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Implementasi AI untuk Katalogisasi Koleksi Naskah Kuno Perpustakaan Daerah</div>
+              <div style="font-size:11px;color:var(--color-text-secondary)">Pembimbing: Dr. Hendra Kusuma, M.Lis · Penguji: Prof. Mira Andriani</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center"><i class="ti ti-check" style="font-size:11px;color:white" aria-hidden="true"></i></div><span style="font-size:12px;color:var(--color-text-primary)">Pengajuan Judul</span><span style="margin-left:auto;font-size:11px;color:#10b981">Selesai</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center"><i class="ti ti-check" style="font-size:11px;color:white" aria-hidden="true"></i></div><span style="font-size:12px;color:var(--color-text-primary)">Seminar Proposal</span><span style="margin-left:auto;font-size:11px;color:#10b981">Selesai</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:#7c5cfc;display:flex;align-items:center;justify-content:center"><i class="ti ti-player-play" style="font-size:11px;color:white" aria-hidden="true"></i></div><span style="font-size:12px;color:#7c5cfc;font-weight:500">Pengumpulan Data</span><span style="margin-left:auto;font-size:11px;color:#7c5cfc">Berjalan</span></div>
+              <div style="display:flex;align-items:center;gap:8px;opacity:0.5"><div style="width:20px;height:20px;border-radius:50%;background:var(--color-background-secondary);border:1.5px solid var(--color-border-tertiary)"></div><span style="font-size:12px">Analisis Data</span></div>
+              <div style="display:flex;align-items:center;gap:8px;opacity:0.5"><div style="width:20px;height:20px;border-radius:50%;background:var(--color-background-secondary);border:1.5px solid var(--color-border-tertiary)"></div><span style="font-size:12px">Sidang Skripsi</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-id-badge" style="color:#f59e0b" aria-hidden="true"></i> SKPI — Surat Keterangan Pendamping Ijazah</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="background:#d1fae5;border-radius:8px;padding:10px;display:flex;align-items:center;gap:10px">
+                <span style="font-size:18px">🏆</span>
+                <div><div style="font-size:12px;font-weight:500;color:#065f46">Juara 2 Lomba Esai Nasional EKSIS 2026</div><div style="font-size:11px;color:#059669">Universitas Indonesia · April 2026</div></div>
+              </div>
+              <div style="background:#dbeafe;border-radius:8px;padding:10px;display:flex;align-items:center;gap:10px">
+                <span style="font-size:18px">📜</span>
+                <div><div style="font-size:12px;font-weight:500;color:#1e40af">Sertifikasi Literasi Digital BNSP</div><div style="font-size:11px;color:#3b82f6">BNSP Nasional · Januari 2025</div></div>
+              </div>
+              <div style="background:#fef3c7;border-radius:8px;padding:10px;display:flex;align-items:center;gap:10px">
+                <span style="font-size:18px">👥</span>
+                <div><div style="font-size:12px;font-weight:500;color:#92400e">Pengurus BEM — Divisi Kajian Akademik</div><div style="font-size:11px;color:#d97706">2024/2025</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WISUDA -->
+      <div class="page" id="page-wisuda">
+        <div style="background:linear-gradient(135deg,#1e1b4b,#312e81,#1e3a5f);border-radius:12px;padding:24px;margin-bottom:16px;color:white;text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🎓</div>
+          <div style="font-size:18px;font-weight:500;margin-bottom:4px">Jalur Kelulusan</div>
+          <div style="font-size:13px;opacity:0.55">Pantau persyaratan dan progress wisudamu</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-accent" style="background:#7c5cfc"></div><div class="stat-label">SKS Tempuh</div><div class="stat-value">80</div><div class="stat-sub">dari 144 SKS</div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:#7c5cfc"></div></div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:#10b981"></div><div class="stat-label">IPK Kumulatif</div><div class="stat-value">3.71</div><div class="stat-sub">Min. 2.75 untuk lulus</div><div class="progress-bar"><div class="progress-fill" style="width:90%;background:#10b981"></div></div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:#f59e0b"></div><div class="stat-label">Sertifikasi BNSP</div><div class="stat-value">1/1</div><div class="stat-sub">Terpenuhi</div><div class="progress-bar"><div class="progress-fill" style="width:100%;background:#f59e0b"></div></div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:#4f8ef7"></div><div class="stat-label">Target Wisuda</div><div class="stat-value">2027</div><div class="stat-sub">Semester Genap</div><div class="progress-bar"><div class="progress-fill" style="width:45%;background:#4f8ef7"></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const pages = {
+  dashboard: 'Dashboard',
+  questmap: 'Quest Map',
+  leaderboard: 'Leaderboard',
+  intelhub: 'Intel Hub',
+  vault: 'Achievement Vault',
+  jadwal: 'Jadwal Kuliah & Ujian',
+  krs: 'KRS & KHS',
+  presensi: 'Presensi Kuliah',
+  tugasakhir: 'Tugas Akhir & SKPI',
+  wisuda: 'Lulusan & Wisuda'
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const p = document.getElementById('page-' + id);
+  if (p) p.classList.add('active');
+  const title = document.getElementById('page-title');
+  if (title) title.textContent = pages[id] || id;
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+      n.classList.add('active');
+    }
+  });
+}
+</script>
